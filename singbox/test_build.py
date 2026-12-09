@@ -53,6 +53,14 @@ class BuildTest(unittest.TestCase):
         self.assertTrue(sets['geosite-geolocation-!cn']['url'].endswith('/geo/geosite/geolocation-!cn.srs'))
         self.assertEqual(sets['reject-domainset']['format'], 'source')
 
+    def test_www_gstatic_resolves_remotely_before_geosite_cn(self):
+        base, _, _ = self.rules()
+        dns_rules = base['dns']['rules']
+        gstatic = next(i for i, r in enumerate(dns_rules) if 'www.gstatic.com' in r.get('domain', []))
+        cn = next(i for i, r in enumerate(dns_rules) if 'geosite-cn' in r.get('rule_set', []))
+        self.assertLess(gstatic, cn)
+        self.assertEqual(dns_rules[gstatic]['server'], 'dns-remote')
+
     def test_unknown_rule_set_fails_the_build(self):
         with self.assertRaises(SystemExit):
             build(INI, clash('RULE-SET,nope,🚀 节点选择'))

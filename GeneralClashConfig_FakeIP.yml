@@ -112,6 +112,7 @@ dns:
     - 119.29.29.29
   direct-nameserver-follow-policy: false
   nameserver-policy:                       # 值必须单字符串(手机核心不收列表)
+    'www.gstatic.com': 'https://cloudflare-dns.com/dns-query#🚀 节点选择'    # 须排在 geosite:cn 前(按顺序匹配)：它在 cn 列表里却按 google 规则走代理，国内解析出的 IP 经代理发 QUIC 无回包
     '+.teamway.com': '10.0.60.4'                                       # 内网 → 内网DNS
     'geosite:cn,private': '223.5.5.5'                                  # 国内域名 → 阿里DNS(明文,快)
     # ★以下都在 fake-ip-filter 里(需要真实IP)，若不指定就会落到 nameserver 走代理DoH。

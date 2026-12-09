@@ -219,6 +219,8 @@ def base_config(outbounds, rule_sets, final):
             ],
             'rules': [
                 {'domain_suffix': ['teamway.com'], 'server': 'dns-intranet'},
+                # 在 geosite-cn 里却按 google 规则走代理；国内解析出的 IP 经代理发 QUIC 无回包
+                {'domain': ['www.gstatic.com'], 'server': 'dns-remote'},
                 {'rule_set': DNS_RULE_SETS, 'server': 'dns-local'},
                 {'domain_suffix': REAL_IP_SUFFIXES, 'domain_regex': REAL_IP_REGEX, 'server': 'dns-local'},
                 {'query_type': ['A', 'AAAA'], 'server': 'dns-fakeip'},
