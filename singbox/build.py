@@ -244,7 +244,7 @@ def base_config(outbounds, rule_sets, final):
             'rule_set': list(rule_sets.values()),
             'final': final,
             'auto_detect_interface': True,
-            # 节点自身的域名（hy2.cneoo.com 等）用国内 DNS 直接解析，不能绕回代理
+            # 节点自身的域名用国内 DNS 直接解析，不能绕回代理
             'default_domain_resolver': {'server': 'dns-local'},
         },
         'experimental': {
