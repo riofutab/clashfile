@@ -1,0 +1,49 @@
+name: 镜像上游规则列表 (rules-dist)
+
+# subconverter 从 jsDelivr 拉这份快照，不直接拉上游，原因见 mirror/build.py。
+# ini 里新增 rules-dist 地址后，要手动运行一次，镜像里才有对应文件。
+on:
+  schedule:
+    - cron: '0 19 * * *'    # 每天 UTC 19:00 ≈ 北京 03:00，在两份订阅模板之前
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths: ['mirror/**', '.github/workflows/rules-mirror.yml']
+
+permissions:
+  contents: write
+
+env:
+  INI_URL: https://raw.githubusercontent.com/riofutab/ACL4SSR/main/Clash/config/riofutab_xboard.ini
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 单元测试
+        run: python3 -m unittest mirror.test_build
+
+      - name: 拉取上游（失败的沿用上一版）
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/rules/previous
+          curl -fsSL --retry 3 --max-time 60 "$INI_URL" -o /tmp/rules/xboard.ini
+          if git fetch -q origin rules-dist 2>/dev/null; then
+            git archive FETCH_HEAD | tar x -C /tmp/rules/previous
+          fi
+          python3 -m mirror.build /tmp/rules/xboard.ini /tmp/rules/previous /tmp/rules/out
+
+      - name: 发布到 rules-dist 分支（仅在有变化时）
+        run: |
+          set -euo pipefail
+          if diff -rq /tmp/rules/previous /tmp/rules/out; then echo "无变化，跳过发布"; exit 0; fi
+          # 单提交分支、强推：只保留最新快照，不在 master 上堆每日提交
+          git config user.name "GitHub Action"
+          git config user.email "action@github.com"
+          export GIT_DIR="$GITHUB_WORKSPACE/.git" GIT_INDEX_FILE=/tmp/rules/index
+          cd /tmp/rules/out
+          git --work-tree=. add -A
+          commit=$(git commit-tree "$(git write-tree)" -m "chore: 更新上游规则列表镜像")
+          git push -qf origin "$commit:refs/heads/rules-dist"

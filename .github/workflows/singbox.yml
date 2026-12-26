@@ -14,7 +14,8 @@ permissions:
   contents: write
 
 env:
-  INI_URL: https://raw.githubusercontent.com/riofutab/ACL4SSR/main/Clash/config/riofutab_xboard.ini
+  # subconverter 也用这个地址；它所在的机器访问 raw.githubusercontent.com 会间歇 503
+  INI_URL: https://cdn.jsdelivr.net/gh/riofutab/ACL4SSR@main/Clash/config/riofutab_xboard.ini
   SUBAPI: https://subconverter.paeony.org/sub
   SING_BOX_VERSION: 1.14.4
   SING_BOX_SHA256: 699a1b510aa4396b2176d32d1181920399ebf1e267835da6f3b598d0f7c24968
@@ -42,7 +43,8 @@ jobs:
             --data-urlencode target=clash --data-urlencode "url=$node" \
             --data-urlencode "config=$INI_URL" -d list=false -d add_emoji=false -d remove_emoji=false \
             -o /tmp/sb/clash.yaml
-          grep -q '^rules:' /tmp/sb/clash.yaml
+          # 拉不到 ini 时 subconverter 照样回 200，内容是内置默认规则
+          grep -q 'name: 🚀 节点选择$' /tmp/sb/clash.yaml
 
       - name: 生成模板
         run: python3 singbox/build.py /tmp/sb/xboard.ini /tmp/sb/clash.yaml /tmp/sb/out

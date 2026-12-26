@@ -15,7 +15,8 @@ permissions:
   contents: write
 
 env:
-  INI_URL: https://raw.githubusercontent.com/riofutab/ACL4SSR/main/Clash/config/riofutab_xboard.ini
+  # subconverter 也用这个地址；它所在的机器访问 raw.githubusercontent.com 会间歇 503
+  INI_URL: https://cdn.jsdelivr.net/gh/riofutab/ACL4SSR@main/Clash/config/riofutab_xboard.ini
   SUBAPI: https://subconverter.paeony.org/sub
   # 低于这些下限说明 subconverter 或上游规则拉取出了问题，宁可不发布，也不能用残缺模板覆盖正常的
   MIN_RULES: 30000
@@ -41,7 +42,8 @@ jobs:
             --data-urlencode target=clash --data-urlencode "url=$node" \
             --data-urlencode "config=$INI_URL" -d list=false -d add_emoji=false -d remove_emoji=false \
             -o /tmp/sr/clash.yaml
-          grep -q '^rules:' /tmp/sr/clash.yaml
+          # 拉不到 ini 时 subconverter 照样回 200，内容是内置默认规则
+          grep -q 'name: 🚀 节点选择$' /tmp/sr/clash.yaml
 
       - name: 生成模板
         run: python3 -m shadowrocket.build /tmp/sr/xboard.ini /tmp/sr/clash.yaml /tmp/sr/out
